@@ -30,7 +30,8 @@ async function getFriendsSchedule (homeUrl) {
   console.log('Scraping showtimes...OK')
 
   // Get bar (restaurant) URL
-  const barUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(3) > a').getAttribute('href')
+  const barUrl = new URL(homePageDoc.querySelector('body > ol > li:nth-child(3) > a').getAttribute('href'), homeUrl).href
+  console.log('Resolved bar URL:', barUrl)
   const availableBarTimes = await getListOfAvailableBarReservations(barUrl)
   console.log('Scraping possible reservations...OK')
 

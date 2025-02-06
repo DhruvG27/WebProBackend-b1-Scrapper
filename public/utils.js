@@ -38,10 +38,14 @@ export async function getJsonFromUrl (url) {
  */
 export async function postRequestUrlEncoded (url, data) {
   const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(data).toString(),
-    redirect: 'manual'
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+      },
+      body: new URLSearchParams(data).toString(),
+      redirect: 'manual'  // Prevent auto-following redirect
   })
-  return response
+  const cookie = response.headers.get('set-cookie')
+  return { response, cookie }
 }
