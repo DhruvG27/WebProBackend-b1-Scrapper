@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "type" : "module",
+  "type": "module",
   "scripts": {
     "http-server": "npx http-server -p 9001",
-    "start": "node index.js",
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
@@ -25,6 +24,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "eslint": "^8.57.1",
     "eslint-config-standard": "^17.1.0",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-jsdoc": "^50.6.3",
@@ -40,6 +40,6 @@
   "dependencies": {
     "b1-scraper": "file:",
     "eslint": "^8.57.1",
-    "jsdom": "26.0.0"
+    "jsdom": "^26.0.0"
   }
 }
