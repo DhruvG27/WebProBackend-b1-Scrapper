@@ -5,7 +5,7 @@ import { getDocumentElement, postRequestUrlEncoded } from './utils.js'
  * @param {string} barUrl Restaurant website URL
  * @returns {Array} List of available reservation slots
  */
-export async function getListOfAvailableBarReservations(barUrl) {
+export async function getListOfAvailableBarReservations (barUrl) {
   const loginPage = await getDocumentElement(barUrl)
   const loginUrl = barUrl + loginPage.querySelector('form').getAttribute('action').replace('./', '')
 
