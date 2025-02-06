@@ -1,0 +1,84 @@
+import { getListOfAvailableDays } from './calendar.js'
+import { getListOfSuitableScreenings } from './cinema.js'
+import { getListOfAvailableBarReservations } from './bar.js'
+import { getDocumentElement } from './utils.js'
+
+/**
+ * Main function to find the best schedule for the friends.
+ * @param {string} homeUrl Starting URL for scraping
+ */
+async function getFriendsSchedule (homeUrl) {
+  console.log('Scraping links...OK')
+
+  // Fetch homepage
+  const homePageDoc = await getDocumentElement(homeUrl)
+
+  // Get calendar URL
+  const calendarsUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(1) > a').getAttribute('href')
+  const availableDays = await getListOfAvailableDays(calendarsUrl)
+
+  // Check if all friends are unavailable
+  if (!availableDays.includes(true)) {
+    console.log("The friends can't hang out this weekend.")
+    return
+  }
+  console.log('Scraping available days...OK')
+
+  // Get cinema URL
+  const cinemaUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(2) > a').getAttribute('href')
+  const suitableScreenings = await getListOfSuitableScreenings(cinemaUrl, availableDays)
+  console.log('Scraping showtimes...OK')
+
+  // Get bar (restaurant) URL
+  const barUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(3) > a').getAttribute('href')
+  const availableBarTimes = await getListOfAvailableBarReservations(barUrl)
+  console.log('Scraping possible reservations...OK')
+
+  // Find matching schedules
+  const suitableSchedules = getSuitableSchedules(availableBarTimes, suitableScreenings)
+
+  // Display results
+  console.log('\nRecommendations\n===============')
+  if (suitableSchedules.length === 0) {
+    console.log('No suitable options available.')
+  } else {
+    suitableSchedules.forEach(schedule => {
+      console.log(`* On ${schedule.day}, the movie "${schedule.movie}" starts at ${schedule.movieStart}:00 and there is a free table between ${schedule.reservationStart}:00-${schedule.reservationEnd}:00.`)
+    })
+  }
+}
+
+/**
+ * Finds suitable schedules where friends can watch a movie and dine afterward.
+ * @param {Array} availableBarTimes List of available restaurant reservations.
+ * @param {Array} suitableScreenings List of movie screenings.
+ * @returns {Array} Matching schedules.
+ */
+function getSuitableSchedules (availableBarTimes, suitableScreenings) {
+  const schedules = []
+  for (const screening of suitableScreenings) {
+    const movieEndTime = parseInt(screening.time) + 2 // Assume movies are 2 hours long
+    for (const reservation of availableBarTimes) {
+      if (reservation.day.toLowerCase() === screening.day.toLowerCase() && reservation.start >= movieEndTime) {
+        schedules.push({
+          day: screening.day,
+          movie: screening.movie,
+          movieStart: screening.time,
+          reservationStart: reservation.start,
+          reservationEnd: reservation.end
+        })
+      }
+    }
+  }
+  return schedules
+}
+
+// Read start URL from command-line argument
+const homeUrl = process.argv[2]
+
+if (!homeUrl) {
+  console.error('Usage: npm start <start-url>')
+  process.exit(1)
+}
+
+getFriendsSchedule(homeUrl)
