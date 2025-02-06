@@ -41,6 +41,7 @@
   "dependencies": {
     "b1-scraper": "file:",
     "eslint": "^8.57.1",
-    "jsdom": "^26.0.0"
+    "jsdom": "^26.0.0",
+    "node-fetch": "^3.3.2"
   }
 }
