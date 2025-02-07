@@ -1,7 +1,7 @@
-import { getListOfAvailableDays } from './calendar.js'
-import { getListOfSuitableScreenings } from './cinema.js'
-import { getListOfAvailableBarReservations } from './bar.js'
-import { getDocumentElement } from './utils.js'
+import { getAvailableScreenings } from './cinema.js'
+import { getAvailableReservations } from './bar.js'
+import { getBestReservationOption } from './calendar.js'
+import { getDocumentElement, postRequestUrlEncoded } from './utils.js'
 
 /**
  * Main function to find the best schedule for the friends.
@@ -56,10 +56,17 @@ async function getFriendsSchedule (homeUrl) {
  * @returns {Array} Matching schedules.
  */
 function getSuitableSchedules (availableBarTimes, suitableScreenings) {
-  const schedules = []
+  const schedules = [] 
+
+  console.log('Debugging: Checking available schedules...')  // Temporary debug log
+
   for (const screening of suitableScreenings) {
-    const movieEndTime = parseInt(screening.time) + 2 // Assume movies are 2 hours long
+    const movieEndTime = parseInt(screening.time) + 2  // Assume movies last 2 hours
+    console.log(`Checking movie "${screening.movie}" on ${screening.day} ending at ${movieEndTime}:00`) 
+
     for (const reservation of availableBarTimes) {
+      console.log(`Checking reservation on ${reservation.day} from ${reservation.start}:00 to ${reservation.end}:00`)
+
       if (reservation.day.toLowerCase() === screening.day.toLowerCase() && reservation.start >= movieEndTime) {
         schedules.push({
           day: screening.day,
@@ -67,11 +74,13 @@ function getSuitableSchedules (availableBarTimes, suitableScreenings) {
           movieStart: screening.time,
           reservationStart: reservation.start,
           reservationEnd: reservation.end
-        })
+        }) 
       }
     }
   }
-  return schedules
+
+  console.log(`Debugging: Found ${schedules.length} suitable schedules.`)  // Temporary debug log
+  return schedules 
 }
 
 // Read start URL from command-line argument
