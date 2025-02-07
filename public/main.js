@@ -1,6 +1,6 @@
-import { getListOfSuitableScreenings } from './cinema.js'
 import { getListOfAvailableBarReservations } from './bar.js'
 import { getListOfAvailableDays } from './calendar.js'
+import { getListOfSuitableScreenings } from './cinema.js'
 import { getDocumentElement, postRequestUrlEncoded } from './utils.js'
 
 /**
@@ -14,7 +14,7 @@ async function getFriendsSchedule (homeUrl) {
   const homePageDoc = await getDocumentElement(homeUrl)
 
   // Get calendar URL
-  const calendarsUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(1) > a').getAttribute('href')
+  const calendarsUrl = new URL(homePageDoc.querySelector('body > ol > li:nth-child(1) > a').getAttribute('href'), homeUrl).href
   const availableDays = await getListOfAvailableDays(calendarsUrl)
 
   // Check if all friends are unavailable
@@ -25,7 +25,7 @@ async function getFriendsSchedule (homeUrl) {
   console.log('Scraping available days...OK')
 
   // Get cinema URL
-  const cinemaUrl = homeUrl + homePageDoc.querySelector('body > ol > li:nth-child(2) > a').getAttribute('href')
+  const cinemaUrl = new URL(homePageDoc.querySelector('body > ol > li:nth-child(2) > a').getAttribute('href'), homeUrl).href
   const suitableScreenings = await getListOfSuitableScreenings(cinemaUrl, availableDays)
   console.log('Scraping showtimes...OK')
 
@@ -61,11 +61,15 @@ function getSuitableSchedules (availableBarTimes, suitableScreenings) {
   console.log('Debugging: Checking available schedules...')  // Temporary debug log
 
   for (const screening of suitableScreenings) {
+    if (!availableDays.includes(true)) {
+      console.log("No common available days. Friends cannot meet.")
+      process.exit(0)
+    }  
     const movieEndTime = parseInt(screening.time) + 2  // Assume movies last 2 hours
     console.log(`Checking movie "${screening.movie}" on ${screening.day} ending at ${movieEndTime}:00`) 
 
     for (const reservation of availableBarTimes) {
-      console.log(`Checking reservation on ${reservation.day} from ${reservation.start}:00 to ${reservation.end}:00`)
+      console.log(`On ${schedules.day}, the movie "${schedules.movie}" starts at ${schedules.movieStart}:00 and there is a free table between ${schedules.reservationStart}:00-${schedules.reservationEnd}:00.`)
 
       if (reservation.day.toLowerCase() === screening.day.toLowerCase() && reservation.start >= movieEndTime) {
         schedules.push({

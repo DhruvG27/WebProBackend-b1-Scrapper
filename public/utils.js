@@ -1,5 +1,5 @@
 import { JSDOM } from 'jsdom'
-import fetch from 'node-fetch'
+import fetch from 'node-fetch';
 
 /**
  * Fetch HTML from a URL and return a parsed document object.
