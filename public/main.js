@@ -1,6 +1,6 @@
-import { getAvailableScreenings } from './cinema.js'
-import { getAvailableReservations } from './bar.js'
-import { getBestReservationOption } from './calendar.js'
+import { getListOfSuitableScreenings } from './cinema.js'
+import { getListOfAvailableBarReservations } from './bar.js'
+import { getListOfAvailableDays } from './calendar.js'
 import { getDocumentElement, postRequestUrlEncoded } from './utils.js'
 
 /**
