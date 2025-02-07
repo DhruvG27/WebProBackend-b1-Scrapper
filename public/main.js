@@ -53,9 +53,14 @@ async function getFriendsSchedule (homeUrl) {
     console.log('No suitable options available.')
   } else {
     suitableSchedules.forEach(schedule => {
-      console.log(`* On ${schedule.day}, the movie "${schedule.movie}" starts at ${schedule.movieStart}:00 and there is a free table between ${schedule.reservationStart}:00-${schedule.reservationEnd}:00.`)
+    // Format movie start time: if schedule.movieStart is a string that contains seconds, trim them.
+    const timeParts = schedule.movieStart.toString().split(':')
+    const formattedTime = timeParts.length >= 2 ? `${timeParts[0]}:${timeParts[1]}` : `${schedule.movieStart}:00`
+    
+    console.log(`* On ${schedule.day} the movie "${schedule.movie}" starts at ${formattedTime} and there is a free table between ${schedule.reservationStart}:00-${schedule.reservationEnd}:00.`)
     })
   }
+
 }
 
 /**
