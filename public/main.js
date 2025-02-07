@@ -64,46 +64,38 @@ async function getFriendsSchedule (homeUrl) {
  * @param {Array} suitableScreenings List of movie screenings.
  * @returns {Array} Matching schedules.
  */
-function getSuitableSchedules (availableBarTimes, suitableScreenings, availableDays) {
-  const schedules = [] 
-
-  // console.log('Debugging: Checking available schedules...')  // Temporary debug log
-
-  if (!availableDays.includes(true)) {
-    console.log("No common available days. Friends cannot meet.")
-    return[]
-  }  
-
+function getSuitableSchedules(availableBarTimes, suitableScreenings, availableDays) {
+  const schedules = [];
+  
+  // Loop through each screening and select the first valid reservation
   for (const screening of suitableScreenings) {
-
-    const movieEndTime = parseInt(screening.time) + 2  // Assume movies last 2 hours
-    console.log(`Checking movie "${screening.movie}" on ${screening.day} ending at ${movieEndTime}:00`) 
-
-    for (const reservation of availableBarTimes) {
-      console.log(`* On ${screening.day}, the movie "${screening.movie}" starts at ${parseInt(screening.time)}:00 and there is a free table between ${reservation.start}:00-${reservation.end}:00.`)
-      if (!schedules.some(s => s.day === screening.day && s.movie === screening.movie && s.movieStart === screening.time && s.reservationStart === reservation.start)) {
-        schedules.push({
-            day: screening.day,
-            movie: screening.movie,
-            movieStart: screening.time,
-            reservationStart: reservation.start,
-            reservationEnd: reservation.end
-        })
-      }
-      if (reservation.day.toLowerCase() === screening.day.toLowerCase() && reservation.start >= movieEndTime) {
-        schedules.push({
-          day: screening.day,
-          movie: screening.movie,
-          movieStart: screening.time,
-          reservationStart: reservation.start,
-          reservationEnd: reservation.end
-        }) 
-      }
+    const screeningStart = parseInt(screening.time);
+    const movieEndTime = screeningStart + 2; // Assume movies last 2 hours
+    
+    // Convert full day (e.g., "Friday") to a three-letter lowercase abbreviation ("fri")
+    const screeningAbbr = screening.day.slice(0, 3).toLowerCase();
+    
+    // Filter reservations that are on the same day and start at or after the movie has ended
+    const validReservations = availableBarTimes.filter(reservation =>
+      reservation.day.toLowerCase() === screeningAbbr && reservation.start >= movieEndTime
+    );
+    
+    if (validReservations.length > 0) {
+      // Choose the reservation with the earliest start time
+      validReservations.sort((a, b) => a.start - b.start);
+      const chosen = validReservations[0];
+      
+      schedules.push({
+        day: screening.day,
+        movie: screening.movie,
+        movieStart: screening.time,
+        reservationStart: chosen.start,
+        reservationEnd: chosen.end
+      });
     }
   }
-
-  // console.log(`Debugging: Found ${schedules.length} suitable schedules.`)  // Temporary debug log
-  return schedules 
+  
+  return schedules;
 }
 
 // Read start URL from command-line argument
