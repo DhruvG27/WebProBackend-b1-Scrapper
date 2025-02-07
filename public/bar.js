@@ -6,10 +6,10 @@ import { getDocumentElement, postRequestUrlEncoded } from './utils.js'
  * @returns {Array} List of available reservation slots
  */
 export async function getListOfAvailableBarReservations(barUrl) {
-    console.log("Fetching bar page:", barUrl) 
+    // console.log("Fetching bar page:", barUrl) 
 
     const loginPage = await getDocumentElement(barUrl) 
-    console.log("BAR PAGE HTML:", loginPage.documentElement.outerHTML) 
+    // console.log("BAR PAGE HTML:", loginPage.documentElement.outerHTML) 
 
     const formElement = loginPage.querySelector('form') 
     if (!formElement) {
@@ -18,7 +18,7 @@ export async function getListOfAvailableBarReservations(barUrl) {
     }
 
     const loginUrl = new URL(formElement.getAttribute('action'), barUrl).href 
-    console.log("Attempting login at:", loginUrl) 
+    // console.log("Attempting login at:", loginUrl) 
 
     const { response: loginResponse, cookie } = await postRequestUrlEncoded(loginUrl, { username: 'zeke', password: 'coys' }) 
 
@@ -27,7 +27,7 @@ export async function getListOfAvailableBarReservations(barUrl) {
         return [] 
     }
 
-    console.log("Received session cookie:", cookie) 
+    // console.log("Received session cookie:", cookie) 
 
     const redirectUrl = loginResponse.headers.get('location') 
     if (!redirectUrl) {
@@ -36,14 +36,14 @@ export async function getListOfAvailableBarReservations(barUrl) {
     }
 
     const bookingPage = await getDocumentElement(new URL(redirectUrl, barUrl).href, cookie)
-    console.log("BOOKING PAGE HTML:", bookingPage.documentElement.outerHTML)
+    // console.log("BOOKING PAGE HTML:", bookingPage.documentElement.outerHTML)
 
     // Extract available reservations
     const reservationElements = bookingPage.querySelectorAll("input[name='group1']")
     
     // Debugging: Log all found reservations
-    console.log("Extracted reservation options:") 
-    reservationElements.forEach(option => console.log(`- ${option.value}`))
+    // console.log("Extracted reservation options:") 
+    // reservationElements.forEach(option => console.log(`- ${option.value}`))
 
     const reservations = Array.from(reservationElements).map(option => ({
         day: option.value.slice(0, 3),
