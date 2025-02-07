@@ -20,8 +20,8 @@ export async function getListOfSuitableScreenings (cinemaUrl, availableDays) {
   const availableScreenings = []
 
   for (const day of days) {
-    if (!availableDays[["Friday", "Saturday", "Sunday"].indexOf(day.name)]) continue
-    
+    if (!availableDays[['Friday', 'Saturday', 'Sunday'].indexOf(day.name)]) continue
+
     for (const movie of movies) {
       const url = `${cinemaUrl}/check?day=${day.id}&movie=${movie.id}`
       const screenings = await getJsonFromUrl(url)

@@ -10,7 +10,7 @@
     "build": "vite build",
     "serve": "vite preview",
     "htmlhint": "npx htmlhint public src || exit 0",
-    "stylelint": "npx stylelint **/*.css || exit 0",
+    "stylelint": "npx stylelint \"**/*.css\" --allow-empty-input || exit 0",
     "stylelint:fix": "npx stylelint --fix **/*.css || exit 0",
     "eslint": "npx eslint . || exit 0",
     "eslint:fix": "npx eslint --fix . || exit 0",
